@@ -641,7 +641,12 @@
       root.innerHTML = "<div class='auth'><section><div class='err'>Could not load the Supabase library. Check your internet connection and reload.</div></section></div>";
       return;
     }
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    // Clean up the two values so a trailing slash, an extra path like /rest/v1, or stray spaces cannot break sign-in.
+    let apiUrl;
+    try { apiUrl = new URL(String(cfg.SUPABASE_URL).trim()).origin; }
+    catch (e) { return setupMessage(); }
+    const apiKey = String(cfg.SUPABASE_ANON_KEY).replace(/\s+/g, "");
+    sb = window.supabase.createClient(apiUrl, apiKey);
     sb.auth.onAuthStateChange(function (event) {
       if (event === "SIGNED_OUT" && profile) setTimeout(function () { profile = null; session = null; authScreen(); }, 0);
     });
